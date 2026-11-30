@@ -51,7 +51,7 @@ export function ParticipacionMostrador({ filasAnio, meses, mesIdx, sede }: Props
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id="titulo-participacion" className="text-xs font-mono uppercase tracking-wider text-brand-subtle">
-            Participación en la facturación general — meta {META_PARTICIPACION_MOSTRADOR}%
+            Participación de Mostrador + Mayoristas en la facturación general — meta {META_PARTICIPACION_MOSTRADOR}%
           </h2>
           <div className="mt-1 flex items-baseline gap-3">
             <span className={`text-4xl font-bold font-title ${ESTADO_TEXT[actual.estado]}`}>{fmtPct(actual.participacion)}</span>
@@ -59,7 +59,7 @@ export function ParticipacionMostrador({ filasAnio, meses, mesIdx, sede }: Props
           </div>
         </div>
         <dl className="grid grid-cols-3 gap-x-6 gap-y-1 text-right">
-          <dt className="text-xs text-brand-subtle">Mostrador</dt>
+          <dt className="text-xs text-brand-subtle">Mostrador + Mayoristas</dt>
           <dt className="text-xs text-brand-subtle">Meta ({META_PARTICIPACION_MOSTRADOR}%)</dt>
           <dt className="text-xs text-brand-subtle">Faltan</dt>
           <dd className="font-mono text-sm text-brand-text">{fmtCOP(actual.mostrador)}</dd>
