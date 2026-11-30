@@ -2,6 +2,8 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { supabase } from '@/lib/supabase'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from 'recharts'
+import { ParticipacionMostrador } from '@/components/facturacion/ParticipacionMostrador'
+import type { FilaCanalMes } from '@/lib/participacionMostrador'
 
 const MESES_KEY = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre']
 const MESES_LABEL = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre']
@@ -31,6 +33,7 @@ export default function MostradorPage() {
   const [buscar,setBuscar] = useState('')
   const [facturas,setFacturas] = useState<Factura[]>([])
   const [resumen,setResumen]   = useState<Resumen[]>([])
+  const [general,setGeneral]   = useState<FilaCanalMes[]>([])
   const [loading,setLoading]   = useState(true)
   const [error,setError]       = useState('')
   const [ultimaAct,setUltimaAct] = useState<Date|null>(null)
@@ -38,12 +41,15 @@ export default function MostradorPage() {
   const cargar = useCallback(async()=>{
     setLoading(true);setError('')
     try {
-      const [{data:dataF},{data:dataR}] = await Promise.all([
+      const [{data:dataF},{data:dataR},{data:dataG}] = await Promise.all([
         supabase.from('v_mostrador_det').select('referencia,prefijo_num,nombre_cliente,nombre_vendedor,cuenta,fecha,prefijo,sede,mes,anio,neto,costo,beneficio,lineas').eq('anio',anio).eq('mes',MESES_KEY[mes-1]).limit(5000),
         supabase.from('v_facturacion_general').select('canal,sede,mes,anio,neto,costo,presupuesto').eq('canal','Mostrador').eq('anio',anio),
+        // Todos los canales: base de la meta de participación (10% de la facturación general)
+        supabase.from('v_facturacion_general').select('canal,sede,mes,neto').eq('anio',anio),
       ])
       setFacturas((dataF??[]) as Factura[])
       setResumen((dataR??[]) as Resumen[])
+      setGeneral((dataG??[]) as FilaCanalMes[])
       setUltimaAct(new Date())
     } catch(e:any){setError(`Error: ${e?.message}`)}
     setLoading(false)
@@ -133,6 +139,8 @@ export default function MostradorPage() {
         <div className="relative mb-2"><ProgressBar pct={pctAvance} color={colorAvance} h="h-4"/><div className="absolute top-0 h-full flex items-center pointer-events-none" style={{left:`${Math.min(100,pctDias)}%`}}><div className="w-0.5 h-6 bg-white/50 -mt-1"/></div></div>
         <div className="flex justify-between text-xs font-mono text-brand-subtle"><span>{fmtPct(pctAvance)} facturado</span><span className="opacity-50">↑ {fmtPct(pctDias)} días hábiles</span><span>{fmtCOP(totalPpto)} presupuesto</span></div>
       </Panel>
+
+      <ParticipacionMostrador filasAnio={general} meses={MESES_KEY} mesIdx={mes-1} sede={sede}/>
 
       {/* Días hábiles */}
       <Panel>
