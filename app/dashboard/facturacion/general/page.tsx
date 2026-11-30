@@ -346,6 +346,7 @@ export default function FacGeneralPage() {
                     <th scope="col" className="px-4 py-3 text-left">Canal</th>
                     <th scope="col" className="px-4 py-3 text-right">Presupuesto</th>
                     <th scope="col" className="px-4 py-3 text-right">Facturado</th>
+                    <th scope="col" className="px-4 py-3 text-right" title="Facturado del canal sobre el total facturado, con los filtros elegidos">Participación</th>
                     <th scope="col" className="px-4 py-3 text-right">Cumplimiento</th>
                     <th scope="col" className="px-4 py-3 text-right">{avance.cerrado ? 'Diferencia' : 'Diferencia a la fecha'}</th>
                     <th scope="col" className="px-4 py-3 text-right">Costo</th>
@@ -359,11 +360,11 @@ export default function FacGeneralPage() {
                 </thead>
                 <tbody>
                   {canales.map(({ canal, m }) => (
-                    <FilaTabla key={canal} nombre={canal} canal={canal} m={m} cerrado={avance.cerrado} />
+                    <FilaTabla key={canal} nombre={canal} canal={canal} m={m} totalNeto={total.neto} cerrado={avance.cerrado} />
                   ))}
                 </tbody>
                 <tfoot className="border-t border-brand-line-2 font-bold">
-                  <FilaTabla nombre="Total" m={total} cerrado={avance.cerrado} />
+                  <FilaTabla nombre="Total" m={total} totalNeto={total.neto} cerrado={avance.cerrado} />
                 </tfoot>
               </table>
             </div>
@@ -384,7 +385,9 @@ function Celda({ children, className = '' }: { children: React.ReactNode; classN
   return <td className={`whitespace-nowrap px-4 py-3 text-right ${className}`}>{children}</td>
 }
 
-function FilaTabla({ nombre, canal, m, cerrado }: { nombre: string; canal?: Canal; m: Metricas; cerrado: boolean }) {
+function FilaTabla({ nombre, canal, m, totalNeto, cerrado }: { nombre: string; canal?: Canal; m: Metricas; totalNeto: number; cerrado: boolean }) {
+  // Participación: qué parte de lo facturado (con los filtros de sede y colisión) aporta el canal.
+  const participacion = totalNeto ? (m.neto / totalNeto) * 100 : 0
   return (
     <tr className="border-t border-brand-track">
       <th scope="row" className="whitespace-nowrap px-4 py-3 text-left font-semibold">
@@ -395,6 +398,7 @@ function FilaTabla({ nombre, canal, m, cerrado }: { nombre: string; canal?: Cana
       </th>
       <Celda className="text-brand-soft">{fmtCOP(m.ppto)}</Celda>
       <Celda>{fmtCOP(m.neto)}</Celda>
+      <Celda className="text-brand-soft">{fmtPct(participacion)}</Celda>
       <Celda className={ESTADO_TEXT[m.estado]}>{fmtPct(m.pct)}</Celda>
       <Celda className={m.difPesos >= 0 ? 'text-estado-ok' : 'text-estado-riesgo'}>{fmtCOPSigno(m.difPesos)}</Celda>
       <Celda className="text-brand-soft">{fmtCOP(m.costo)}</Celda>
